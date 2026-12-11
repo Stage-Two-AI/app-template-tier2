@@ -120,6 +120,13 @@ Stage Two wordt het verplicht. Zet de test er dus nu al bij.
 
 Die test draait in de Kwaliteitspoort (stap 4), in dezelfde eigen Supabase als je migraties.
 
+**De volgorde bij een nieuwe tabel, zonder Docker.** De test gebruikt de databasetypes van de
+nieuwe tabel, en die komen uit de Kwaliteitspoort (stap 5). Push daarom eerst alleen de
+migratie (stap 4), haal de types op (stap 5) en schrijf dan de test. Dat gaat goed omdat de
+controle of elke tabel een test heeft in de check `Database en end-to-end` staat, niet in
+`Code`: de eerste push zonder test houdt het ophalen van de types niet tegen. Verzin de types
+nooit met de hand.
+
 Er is geen andere test die een fout in je policies vangt. De app ziet er van buiten
 volstrekt normaal uit terwijl alle gegevens opvraagbaar zijn.
 

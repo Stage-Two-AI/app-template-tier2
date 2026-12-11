@@ -104,13 +104,15 @@ docs/solutions/        gedocumenteerde oplossingen van eerdere problemen (bugs, 
   dev-server in een terminal op, en geef nooit een `localhost`-adres als resultaat:
   `pnpm dev` weigert om die reden, het is geen storing. Andere assistenten volgen
   `docs/routes/lokaal-kijken.md`.
-- **Lokaal log je in als testgebruiker** (`testgebruiker@stagetwo.nl`, de knop op het
-  inlogscherm), niet via Cloudflare. Heeft de app die knop nog niet, vul dan in het gewone
-  formulier het adres en wachtwoord in uit `.env.development.local`
-  (`VITE_TESTLOGIN_EMAIL` en `VITE_TESTLOGIN_WACHTWOORD`). De testdatabase is een kopie van
-  echte gegevens: dat wachtwoord komt nooit in git, een PR-tekst of het gesprek. Ziet de
-  testgebruiker niets, dan heeft hij nog geen rol in de app; zeg dat, in plaats van om het
-  inloggen heen te werken.
+- **Lokaal ben je de testgebruiker** (`testgebruiker@stagetwo.nl`), niet via Cloudflare. De
+  preview logt zelf in, ook in een app met een eigen inlogscherm, en haalt het wachtwoord
+  zelf opnieuw op als het is vernieuwd. Vraag de gebruiker nooit om een wachtwoord en typ
+  het zelf nergens in. Lukt het inloggen niet, dan staat de reden onderaan in de preview:
+  los die op (zie `docs/routes/lokaal-kijken.md`). Het inlogscherm zelf zien kan met
+  `?handmatig` achter het adres. De testdatabase is een kopie van echte gegevens: dat
+  wachtwoord komt nooit in git, een PR-tekst of het gesprek. Ziet de testgebruiker niets,
+  dan heeft hij nog geen rol in de app; zeg dat, in plaats van om het inloggen heen te
+  werken.
 - **Bij een fout uit productie kijk je eerst in Sentry**, via de koppeling in claude.ai.
 - **Geen `any`, geen `@ts-ignore`, geen `as unknown as`, geen non-null `!`.** Los de
   echte typefout op. Een groene build met verstopte fouten is erger dan een rode.

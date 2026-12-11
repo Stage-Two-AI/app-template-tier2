@@ -16,8 +16,8 @@ Werk je in het tabblad Code van de Claude-app, dan hoef je deze route niet te vo
 De app start de preview zelf, volgens `.claude/launch.json`: dat draait
 `scripts/preview.mjs`, en dat regelt de pakketten, zet `.env.local` op de testdatabase
 (zie hieronder), haalt de testlogin op en start de app. Je ziet hem in het venster naast
-het gesprek, en de assistent kijkt daar zelf ook mee om zijn werk te controleren: hij logt
-in als testgebruiker en klikt rond met de gegevens uit de testdatabase. De preview weigert te
+het gesprek, en de assistent kijkt daar zelf ook mee om zijn werk te controleren: de
+preview logt zelf in als testgebruiker, en hij klikt rond met de gegevens uit de testdatabase. De preview weigert te
 starten als `.env.local` naar een andere database wijst dan de testdatabase of een
 lokale Supabase.
 
@@ -92,9 +92,14 @@ van welk project dan ook hoort hier nooit in.
 Gewoon inloggen loopt via Cloudflare, en dat werkt op je eigen computer niet. Daarom heeft
 de testdatabase een vaste testgebruiker, `testgebruiker@stagetwo.nl`. Het wachtwoord wordt
 elke dag vernieuwd en staat klaar in de beheer-repo van je organisatie. De verversing staat
-'s nachts gepland, maar GitHub start hem in de praktijk in de loop van de ochtend. Lukt inloggen
-ineens niet meer, start de preview dan opnieuw (of `pnpm testlogin`): dan haalt hij het nieuwe
-wachtwoord op.
+'s nachts gepland, maar GitHub start hem in de praktijk in de loop van de ochtend.
+
+**In de preview van de Claude-app hoef je niets te doen** (sinds versie 49). De preview logt
+zelf in als testgebruiker zodra er geen sessie is, ook in een app met een eigen inlogscherm
+en ook nadat het wachtwoord die dag is vernieuwd: dan haalt hij het zelf opnieuw op. Het
+wachtwoord blijft op je computer en komt niet in de browser. Lukt het niet, dan staat de
+reden onderaan in beeld. Wil je het inlogscherm zelf zien, zet dan `?handmatig` achter het
+adres; dat tabblad logt daarna niet meer vanzelf in.
 
 ```bash
 pnpm testlogin     # haalt het wachtwoord op met gh en zet het in .env.development.local
@@ -106,19 +111,19 @@ pnpm testlogin     # haalt het wachtwoord op met gh en zet het in .env.developme
 app op je eigen computer draait, nooit bij het bouwen. `.env.local` zelf blijft zoals hij
 was.
 
-Op het inlogscherm staat daarna een knop **Inloggen als testgebruiker**. Die knop is er
-alleen op je eigen computer; in een preview of in productie nooit. Een app van vóór versie
-34 heeft die knop nog niet. Daar staat lokaal het gewone formulier met e-mail en
-wachtwoord: vul daar het adres (`VITE_TESTLOGIN_EMAIL`) en het wachtwoord
-(`VITE_TESTLOGIN_WACHTWOORD`) uit `.env.development.local` in.
+Buiten de Claude-app (variant B met de hand) staat op het inlogscherm een knop **Inloggen
+als testgebruiker**. Die knop is er alleen op je eigen computer; in een preview op
+Cloudflare of in productie nooit. Heeft de app een eigen inlogscherm zonder die knop, start
+de app dan met `node scripts/preview.mjs`: dan logt hij zelf in, zoals in de Claude-app.
 
-Lukt het niet, dan zegt het script waarom. De gewone oorzaken:
+Lukt het niet, dan zegt het script of de balk onderaan in de preview waarom. De gewone
+oorzaken:
 
 | Melding | Wat je doet |
 |---|---|
 | geen beheer-repo gevonden | je hebt geen toegang tot de beheer-repo; vraag de owner van je organisatie. Heet hij anders, zet dan `STAGETWO_BEHEER_REPO=<naam>` |
 | geen geldige `testlogin-<app>` | Testdatabase verversen heeft nog niet gedraaid voor deze app; start die workflow in de beheer-repo, of vraag de owner van je organisatie dat te doen |
-| inloggen als testgebruiker lukt niet | het wachtwoord is die nacht vernieuwd; draai `pnpm testlogin` opnieuw |
+| inloggen lukt ook niet met een vers wachtwoord | de testlogin in de beheer-repo is te oud; start daar de workflow Testdatabase verversen |
 | je ziet geen gegevens | de app heeft rollen en de testgebruiker nog geen; zie hieronder, `supabase/testrol.sql` |
 
 ### De rol van de testgebruiker: `supabase/testrol.sql`
@@ -185,10 +190,9 @@ een assistent werk "oplevert".
   stap 8). Geef nooit een `localhost`-adres als opgeleverd resultaat.
 - Kom je een `.env.local` tegen die naar productie wijst, stop dan en
   zeg het. Dat is een fout die je niet stil repareert.
-- Controleer je eigen werk ingelogd als testgebruiker: de knop op het inlogscherm, of in een
-  app zonder die knop het gewone formulier, met het adres en wachtwoord uit
-  `.env.development.local`. Lees die waarden zelf uit het bestand en typ ze in het
-  formulier; zet ze niet in het gesprek. Zie je niets en heeft de app rollen, kijk dan
+- Controleer je eigen werk ingelogd als testgebruiker: de preview logt zelf in. Vraag de
+  gebruiker nooit om een wachtwoord en typ het zelf nergens in; lukt het inloggen niet, lees
+  dan de reden onderaan in de preview en los die op. Zie je niets en heeft de app rollen, kijk dan
   eerst naar `supabase/testrol.sql` (zie hierboven). Ontbreekt het, schrijf het dan in je
   pull request met de rol van de bouwer, en zeg de gebruiker dat de testgebruiker die rol
   krijgt na de merge en de eerstvolgende verversing. Verzin geen omweg langs het inloggen.

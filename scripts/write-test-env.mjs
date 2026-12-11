@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { databaseModus, testDatabase } from "./lib/stack-config.mjs";
+import { zetTestomgeving } from "./lib/testomgeving.mjs";
 
 /**
  * Schrijft .env.local zodat de app op je eigen computer met de TESTDATABASE praat:
@@ -115,11 +116,14 @@ writeFileSync(
     `VITE_SUPABASE_URL=${test.url}`,
     `VITE_SUPABASE_ANON_KEY=${anonKey}`,
     `VITE_SUPABASE_SCHEMA=${schema}`,
-    "VITE_OMGEVING=test",
     "",
   ].join("\n"),
   { mode: 0o600 },
 );
+// De balk "dit is de testomgeving" hoort alleen bij lokaal kijken. Daarom staat VITE_OMGEVING
+// in .env.development.local: dat bestand leest alleen de dev-server, niet de tests en niet
+// een build. In .env.local maakte het `pnpm check` rood na het starten van de preview.
+zetTestomgeving();
 
 console.log(`✓ .env.local geschreven: de app praat nu met de testdatabase (${test.project_ref})`);
 

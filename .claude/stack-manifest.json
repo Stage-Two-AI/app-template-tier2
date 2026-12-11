@@ -41,7 +41,7 @@
     "nooit mee naar een afgeleide app; in U9 verhuizen ze naar beheer-template."
   ],
   "manifestFormaat": 1,
-  "stackVersion": 48,
+  "stackVersion": 49,
   "variant": "cloudflare",
   "vanDeTemplate": {
     "vervangen": [
@@ -89,6 +89,9 @@
       "scripts/preview.mjs",
       "scripts/apparaat-nieuw.mjs",
       "scripts/testlogin.mjs",
+      "tests/unit/testlogin-preview.test.ts",
+      "scripts/lib/testlogin-preview.mjs",
+      "scripts/lib/testomgeving.mjs",
       "scripts/klantportaal-overnemen.mjs",
       "supabase/functions/_shared/apparaat.ts",
       "supabase/functions/_shared/apparaat-kern.ts",
@@ -167,5 +170,5 @@
     "wrangler.jsonc",
     "pnpm-workspace.yaml"
   ],
-  "nietMeenemen": ["beheer/**", ".github/workflows/proef-*.yml"]
+  "nietMeenemen": ["beheer/**", ".github/workflows/proef-*.yml", ".github/workflows/taggen.yml"]
 }

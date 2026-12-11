@@ -155,8 +155,9 @@ en `stagetwo-plugin-tier2` ("Only select repositories"); je bedrijf kan hem alti
 verwijderen. Die app heeft alleen daar schrijfrecht, niet op je apps. Heeft de beheer-repo een nieuwe
 versie nodig, dan vraag je Stage Two erom; de owner geeft Stage Two daarvoor tijdelijk toegang
 en haalt die daarna weer weg. Zeg je op, dan haalt Stage Two je bedrijf uit de lijst van
-abonnees en haalt het de App `stagetwo-levering` uit je organisatie. Meer staat op
-[stagetwo.nl/#aanbod](https://stagetwo.nl/#aanbod).
+abonnees en haalt het de App `stagetwo-levering` uit je organisatie. Wat het abonnement
+inhoudt en hoe opzeggen gaat, staat in de [algemene voorwaarden](https://stagetwo.nl/voorwaarden), artikel 21;
+bedrag en ingangsdatum staan in je offerte.
 
 Onder welke voorwaarden je de onderdelen van Stage Two mag gebruiken, staat in het bestand
 `LICENSE-STAGE-TWO`; de licentie van de eigen code van deze app staat in `LICENSE`.

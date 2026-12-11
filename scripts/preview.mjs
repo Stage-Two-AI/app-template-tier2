@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { databaseModus, testDatabase } from "./lib/stack-config.mjs";
+import { zetTestomgeving } from "./lib/testomgeving.mjs";
 
 /**
  * De preview van de Claude-app: `.claude/launch.json` start dit script, en de app laat
@@ -20,7 +21,8 @@ import { databaseModus, testDatabase } from "./lib/stack-config.mjs";
  *      via `pnpm env:test`, met de publieke sleutel uit stack.config.json, en bij elke
  *      start de testlogin (`pnpm testlogin`), want het wachtwoord wordt elke nacht
  *      vernieuwd;
- *   3. vite op de poort die de app doorgeeft (PORT), of 5173.
+ *   3. vite op de poort die de app doorgeeft (PORT), of 5173, met het inloggen als
+ *      testgebruiker erbij (scripts/lib/testlogin-preview.mjs): de preview logt zelf in.
  */
 
 const ROOD = (t) => `\u001b[31m${t}\u001b[0m`;
@@ -51,6 +53,8 @@ if (!existsSync(join("node_modules", "vite", "bin", "vite.js"))) {
 
 // 2. De database: alleen de testdatabase, of een lokale Supabase (variant A)
 const modus = databaseModus();
+// Wijst .env.local naar de testdatabase van deze app? Alleen dan logt de preview zelf in.
+let metTestdatabase = false;
 if (modus !== "geen") {
   const test = testDatabase();
   const vers = !existsSync(".env.local") && Boolean(test);
@@ -77,6 +81,12 @@ if (modus !== "geen") {
         "De preview praat nooit met productie: wat je hier aanklikt, gebeurt dan echt.",
         "Verwijder .env.local; dan schrijft de preview hem opnieuw, met de testdatabase.",
       ]);
+    }
+    // De balk van de testomgeving hoort in .env.development.local (sinds versie 49); een
+    // .env.local van een eerdere versie had de regel zelf, en dat maakte `pnpm check` rood.
+    if (ref !== null && ref === test?.project_ref) {
+      zetTestomgeving();
+      metTestdatabase = true;
     }
     // Bij elke start de testlogin vernieuwen (in .env.development.local); env:test deed dat
     // net al als hij .env.local schreef. Lukt het niet (offline, geen artifact), dan start de app gewoon.
@@ -106,11 +116,26 @@ if (modus !== "geen") {
   }
 }
 
-// 3. Vite, op de poort die de Claude-app doorgeeft
-const poort = process.env.PORT || "5173";
-const uit = spawnSync(
-  process.execPath,
-  [join("node_modules", "vite", "bin", "vite.js"), "--port", poort, "--strictPort"],
-  { stdio: "inherit" },
-);
-process.exit(uit.status ?? 1);
+// 3. Vite, op de poort die de Claude-app doorgeeft. Met de testdatabase komt daar het
+//    inloggen als testgebruiker bij (scripts/lib/testlogin-preview.mjs): de preview logt zelf
+//    in, ook in een app met een eigen inlogscherm. Dat onderdeel bestaat alleen hier, in de
+//    dev-server; de configuratie van de app (vite.config.ts) blijft zoals ze is.
+const poort = Number(process.env.PORT || "5173");
+const { createServer, loadEnv } = await import("vite");
+const plugins = [];
+if (metTestdatabase) {
+  const { testloginPreview } = await import("./lib/testlogin-preview.mjs");
+  plugins.push(
+    testloginPreview({ leesOmgeving: () => loadEnv("development", process.cwd(), "VITE_") }),
+  );
+}
+try {
+  const server = await createServer({ server: { port: poort, strictPort: true }, plugins });
+  await server.listen();
+  server.printUrls();
+} catch (fout) {
+  stop([
+    ROOD("✗ De preview kon niet starten."),
+    fout instanceof Error ? fout.message : String(fout),
+  ]);
+}

@@ -57,8 +57,8 @@ Code herinnert de plugin je eraan zodra je in `supabase/migrations/` schrijft.
 
 **Kijk eerst lokaal, ingelogd als testgebruiker, met echte gegevens.** In de Claude-app start
 de preview vanzelf (`.claude/launch.json`), tegen de testdatabase, en haalt hij de testlogin
-op. Log in met de knop "Inloggen als testgebruiker" (heeft de app die knop nog niet, vul dan
-in het gewone formulier het adres en wachtwoord uit `.env.development.local` in) en klik de
+op. De preview logt zelf in als testgebruiker, ook in een app met een eigen inlogscherm;
+lukt dat niet, dan staat de reden onderaan in beeld. Klik de
 wijziging zelf na voordat je iets laat zien. Met een andere assistent: `docs/routes/lokaal-kijken.md`. Het is een
 hulpmiddel tijdens het bouwen, niet de oplevering: die volgt hieronder. De Cloudflare-preview
 van de pull request is het laatste nakijken, door de gebruiker.
