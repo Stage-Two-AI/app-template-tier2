@@ -882,3 +882,17 @@ test("intrekken bij een klantportaal: twee Cloudflare-adressen op één account,
   assert.deepEqual(i.log, [`ban ${UUID(1)}`, `afmelden ${UUID(1)}`]);
   assert.deepEqual(r.ingetrokken, ["piet@klant.nl"]);
 });
+
+test("testdatabase_schemas: standaard alleen public, anders de lijst van de app; een ongeldige naam is een fout", async () => {
+  const { testdatabaseSchemas, valideerToegang } = await import("./lib/toegang.mjs");
+  const basis = (apps) => ({ groepen: { kantoor: { domeinen: ["voorbeeld.nl"] } }, apps });
+  assert.deepEqual(testdatabaseSchemas(basis({ a: ["kantoor"] }), "a"), ["public"]);
+  assert.deepEqual(testdatabaseSchemas(basis({ a: { groepen: ["kantoor"] } }), "a"), ["public"]);
+  const goed = basis({ a: { groepen: ["kantoor"], testdatabase_schemas: ["public", "klimaat"] } });
+  assert.deepEqual(testdatabaseSchemas(goed, "a"), ["public", "klimaat"]);
+  assert.doesNotThrow(() => valideerToegang(goed));
+  for (const fout of [[], "klimaat", ["Klimaat"], ["a b"], ["public; drop"], [1]]) {
+    const t = basis({ a: { groepen: ["kantoor"], testdatabase_schemas: fout } });
+    assert.throws(() => valideerToegang(t), /testdatabase_schemas is een lijst/);
+  }
+});

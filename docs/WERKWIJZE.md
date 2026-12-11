@@ -36,7 +36,7 @@ De uitgangspunten waar alles uit volgt:
   `.github/workflows/` komen met een nieuwe versie van de template, omdat die workflows van de
   template zijn; alleen een beveiligingsupdate kan Dependabot tussendoor voorstellen. Hoogt die
   alleen de versie van een GitHub Action in die workflows op, dan laat de controle op
-  templatebestanden hem door. Zie [stagetwo.nl/#aanbod](https://stagetwo.nl/#aanbod).
+  templatebestanden hem door. Zie de [algemene voorwaarden](https://stagetwo.nl/voorwaarden), artikel 21.
 - De afspraken hangen niet aan één AI-assistent. Met Claude Code, Codex of een andere
   agent, of zonder agent, gelden dezelfde regels en dezelfde poort.
 
@@ -360,6 +360,21 @@ inrichting in de beheer-repo: tijdens het project door Stage Two, na de overdrac
 owner van je organisatie (wie er hulp bij wil, kan het op verzoek als betaald werk door Stage
 Two laten doen).
 
+**Overstappen naar het eigen domein** gaat in deze volgorde, zodat de app daar pas online komt
+als de inlog er staat:
+
+1. Een pull request die de route in `wrangler.jsonc` zet (`"routes": [{ "pattern":
+   "<app>.<domein>", "custom_domain": true }]`), en mergen.
+2. Uitrollen stopt dan vanzelf bij "Is het domein ingericht?": het domein is nog niet
+   ingericht. Dat is de bedoeling, geen storing. De app blijft bereikbaar op het oude adres.
+3. De owner start in de beheer-repo **App inrichten** voor deze app (eerst met droogloop, dan
+   zonder). Die leest de route van `main` en zet de inlog op het domein.
+4. Start de gestopte run van Uitrollen opnieuw (Re-run). Nu gaat de app naar het domein.
+
+Een app die is ingericht door een beheer-repo van vóór versie 49 heeft deze rem nog niet:
+Uitrollen geeft dan een waarschuwing en gaat door. Start in dat geval App inrichten direct na
+de merge.
+
 **Geen opslag bij Cloudflare.** Gegevens staan in Supabase. `wrangler.jsonc` mag alleen
 sleutels bevatten die op de lijst van `scripts/lib/cloudflare-config.mjs` staan, bovenaan
 en binnen elke `env.*`. D1, R2, KV, Durable Objects, eigen Worker-code (`main`) en elke
@@ -369,8 +384,8 @@ onbekende sleutel houdt de check `guard:cloudflare` tegen, zodat zo'n PR niet ka
 "Installeren" (Android, Chrome, Edge) als app te zetten: met een eigen icoon en zonder
 adresbalk. Daarvoor zijn er drie onderdelen, allemaal van het project: het manifest
 `public/manifest.webmanifest` (naam, kleur, icoontjes), de icoontjes in `public/` en een
-paar regels in `index.html`. Het eigen logo van de klant vervangt de icoontjes van Stage
-Two (192 en 512 pixels, en 180 voor de iPhone, met het logo binnen het middelste
+paar regels in `index.html`. Het eigen logo van de klant vervangt de neutrale icoontjes van de
+template (192 en 512 pixels, en 180 voor de iPhone, met het logo binnen het middelste
 tachtig procent, want Android snijdt de randen af).
 
 Twee dingen zijn bewust zo:
@@ -544,12 +559,12 @@ rondklikken met de gegevens uit de testdatabase, en zelf zien of zijn werk klopt
   De preview in de Claude-app doet dat bij elke start,
   `pnpm env:test` ook. Wie bij de beheer-repo mag, kan het ophalen; wie uit de organisatie
   vertrekt, kan er hoogstens een dag mee verder.
-- **In de app** staat dan op het inlogscherm een knop "Inloggen als testgebruiker". Die
-  knop bestaat alleen in de versie op je eigen computer; in een preview of in productie
-  staat hij er nooit, en het wachtwoord komt nooit in de gebouwde app. Een app van vóór
-  versie 34 heeft die knop nog niet (het inlogscherm is van het project); daar staat lokaal
-  het gewone formulier met e-mail en wachtwoord, en vul je het adres en wachtwoord uit
-  `.env.development.local` in.
+- **In de preview van de Claude-app** logt de app zelf in als testgebruiker (sinds versie
+  49), ook met een eigen inlogscherm en ook nadat het wachtwoord is vernieuwd. Dat doet een
+  onderdeel van de template dat alleen in de versie op je eigen computer bestaat
+  (`scripts/lib/testlogin-preview.mjs`); in een preview op Cloudflare of in productie is het
+  er nooit, en het wachtwoord komt nooit in de gebouwde app of in de browser. Lukt het
+  niet, dan staat de reden onderaan in beeld. Niemand hoeft een wachtwoord in te vullen.
 - **Een rol.** Werkt de app met rollen, dan krijgt de testgebruiker dezelfde rol als de
   bouwer, uit het bestand `supabase/testrol.sql` in deze repo. Testdatabase verversen voert
   het elke nacht uit, meteen na het aanmaken of vernieuwen van de testgebruiker. Claude
@@ -648,6 +663,70 @@ mens. Ze krijgen een eigen apparaatsleutel:
 
 Een apparaatsleutel geeft alleen toegang tot wat die ene functie doet. Laat de functie dus
 precies doen wat het apparaat nodig heeft, en niet meer.
+
+**Een geplande taak die een functie aanroept.** Een taak die op vaste tijden draait
+(`pg_cron`) en daarbij een Edge Function nodig heeft, bijvoorbeeld om elke nacht iets op te
+halen bij een ander systeem, is geen apparaat: er is geen mens die een sleutel kan overtikken.
+De database maakt de sleutel daarom zelf, en niemand krijgt hem te zien. De vaste weg, in één
+migratie:
+
+```sql
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+
+-- De sleutel: de database maakt hem zelf en bewaart hem versleuteld (Vault).
+select vault.create_secret(
+  encode(extensions.gen_random_bytes(32), 'hex'),
+  'taak_sleutel',
+  'Sleutel waarmee geplande taken een functie aanroepen'
+)
+where not exists (select 1 from vault.secrets where name = 'taak_sleutel');
+
+-- De functie vraagt hiermee aan de database of de sleutel klopt.
+create function public.taak_sleutel_klopt(sleutel text) returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select exists (
+    select 1 from vault.decrypted_secrets
+    where name = 'taak_sleutel' and decrypted_secret = sleutel
+  );
+$$;
+revoke all on function public.taak_sleutel_klopt(text) from public, anon, authenticated;
+grant execute on function public.taak_sleutel_klopt(text) to service_role;
+
+-- De taak zelf: elke nacht om 03:00 (UTC).
+select cron.schedule('<naam-van-de-taak>', '0 3 * * *', $taak$
+  select net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'functies_adres')
+           || '/<naam-van-de-functie>',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'x-taak-sleutel',
+      (select decrypted_secret from vault.decrypted_secrets where name = 'taak_sleutel')
+    ),
+    body := '{}'::jsonb
+  );
+$taak$);
+```
+
+| Wat | Hoe |
+|---|---|
+| De sleutel | maakt de migratie, per database een andere (test en productie); hij komt nergens anders |
+| Het adres van de functies | zet de owner één keer in Vault van de testdatabase en van productie, onder de naam `functies_adres` (`https://<project>.supabase.co/functions/v1`). Staat het er niet, dan doet de taak niets en staat de fout in `cron.job_run_details` |
+| In de functie | `verify_jwt = false` in `supabase/config.toml`, en als eerste de controle hieronder; zonder geldige sleutel een 401 |
+| Een tweede taak | gebruikt dezelfde sleutel en dezelfde controle: alleen een nieuwe `cron.schedule` |
+
+```ts
+const sleutel = request.headers.get("x-taak-sleutel") ?? "";
+const { data: klopt } = await admin.rpc("taak_sleutel_klopt", { sleutel });
+if (klopt !== true) return new Response("Geen toegang", { status: 401 });
+```
+
+Hier is `admin` de Supabase-client van de functie met de service role key
+(`SUPABASE_SERVICE_ROLE_KEY`, die elke Edge Function vanzelf heeft). De taak kan alleen wat
+die ene functie doet; laat de functie dus niets aannemen uit het verzoek wat hij ook zelf
+kan uitzoeken. Of de taak liep, ziet de owner in Supabase: `select * from cron.job_run_details order by
+start_time desc limit 5;`.
 
 **Een functie proberen vóór de merge.** Normaal gaat een functie pas na de merge naar de
 testdatabase. Wil je hem eerder proberen, dan kan Functies uitrollen ook vanaf een tak

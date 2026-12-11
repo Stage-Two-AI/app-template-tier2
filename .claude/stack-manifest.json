@@ -41,7 +41,7 @@
     "nooit mee naar een afgeleide app; in U9 verhuizen ze naar beheer-template."
   ],
   "manifestFormaat": 1,
-  "stackVersion": 48,
+  "stackVersion": 49,
   "variant": "cloudflare",
   "vanDeTemplate": {
     "vervangen": [
@@ -78,6 +78,7 @@
       "scripts/guard-escape-hatches.mjs",
       "scripts/guard-template.mjs",
       "scripts/guard-cloudflare.mjs",
+      "scripts/guard-ingericht.mjs",
       "scripts/check-types-in-sync.mjs",
       "scripts/write-db-types.mjs",
       "scripts/types-uit-ci.mjs",
@@ -89,6 +90,9 @@
       "scripts/preview.mjs",
       "scripts/apparaat-nieuw.mjs",
       "scripts/testlogin.mjs",
+      "tests/unit/testlogin-preview.test.ts",
+      "scripts/lib/testlogin-preview.mjs",
+      "scripts/lib/testomgeving.mjs",
       "scripts/klantportaal-overnemen.mjs",
       "supabase/functions/_shared/apparaat.ts",
       "supabase/functions/_shared/apparaat-kern.ts",
@@ -107,6 +111,7 @@
       "tests/unit/db-url.test.ts",
       "tests/unit/deploy-db-workflow.test.ts",
       "tests/unit/guard-cloudflare.test.ts",
+      "tests/unit/guard-ingericht.test.ts",
       "tests/unit/guard-secrets.test.ts",
       "tests/unit/guard-template.test.ts",
       "tests/unit/mail.test.ts",
@@ -167,5 +172,5 @@
     "wrangler.jsonc",
     "pnpm-workspace.yaml"
   ],
-  "nietMeenemen": ["beheer/**", ".github/workflows/proef-*.yml"]
+  "nietMeenemen": ["beheer/**", ".github/workflows/proef-*.yml", ".github/workflows/taggen.yml"]
 }

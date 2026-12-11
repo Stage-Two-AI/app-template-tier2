@@ -18,6 +18,53 @@ export const PROEF_VOORVOEGSEL = "cf-proef-";
 export const CLOUDFLARE_API = "https://api.cloudflare.com/client/v4";
 const PER_PAGINA = 100;
 
+/** Zo lang blijft iemand ingelogd: per app en voor het team als geheel. */
+export const SESSIEDUUR = "720h";
+
+/**
+ * De globale sessie van het team op dertig dagen (sinds versie 49). De sessie van een
+ * Access-app geldt per adres; voor een adres waar iemand nog niet was (de preview van een
+ * nieuwe pull request) kijkt Access naar de sessie van het team, en die staat standaard op 24
+ * uur. Dan moet iedereen bij elke nieuwe preview opnieuw inloggen.
+ *
+ * Stuurt terug wat er al stond, met alleen de sessieduur anders: wat een PUT met een veld dat
+ * ontbreekt doet, zegt de documentatie van Cloudflare niet. Lukt lezen of schrijven niet (de
+ * sleutel mag de organisatie niet wijzigen), dan is dat een waarschuwing en gaat de rest door.
+ * Geeft `{ actie, waarschuwing? }`.
+ */
+export async function zorgVoorGlobaleSessie(cf, { droog = false } = {}) {
+  const METDEHAND =
+    "Zet hem met de hand: Zero Trust, Settings, Authentication, Global session timeout, 1 month";
+  let org;
+  try {
+    org = await cf.organisatie();
+  } catch (fout) {
+    return {
+      actie: "overgeslagen: de instellingen van het team zijn niet te lezen",
+      waarschuwing: `de globale sessie van het team is niet nagekeken (${fout.message}). ${METDEHAND}`,
+    };
+  }
+  if (org?.session_duration === SESSIEDUUR) return { actie: "ongewijzigd (720 uur)" };
+  const was = org?.session_duration || "de standaard van 24 uur";
+  if (droog) return { actie: `gepland: van ${was} naar 720 uur` };
+  const body = {};
+  for (const [sleutel, waarde] of Object.entries(org ?? {})) {
+    if (waarde === null || waarde === undefined) continue;
+    if (["created_at", "updated_at"].includes(sleutel)) continue;
+    body[sleutel] = waarde;
+  }
+  body.session_duration = SESSIEDUUR;
+  try {
+    await cf.werkOrganisatieBij(body);
+  } catch (fout) {
+    return {
+      actie: "overgeslagen: de sleutel mag de instellingen van het team niet wijzigen",
+      waarschuwing: `de globale sessie van het team staat op ${was} en kon niet op 720 uur (${fout.message}). Wie ingelogd is, moet bij elke nieuwe preview opnieuw inloggen. ${METDEHAND}`,
+    };
+  }
+  return { actie: `van ${was} naar 720 uur` };
+}
+
 /**
  * Een voorvoegsel is een kleine letter, dan hoogstens vijftien kleine letters of cijfers,
  * en precies één streepje, aan het eind (bijvoorbeeld `kl-`). De enige uitzondering is
@@ -412,6 +459,10 @@ export function cloudflareClient({ fetchFn = fetch, token, accountId, teamDomein
     verwijderApp: (id) => cf(`/access/apps/${id}`, { methode: "DELETE" }),
 
     identiteitsdiensten: () => lijst("/access/identity_providers"),
+
+    /** De instellingen van het team (Zero Trust), waaronder de globale sessie. */
+    organisatie: () => cf("/access/organizations"),
+    werkOrganisatieBij: (body) => cf("/access/organizations", { methode: "PUT", body }),
 
     /**
      * Het teamdomein. Liefst meegegeven (CLOUDFLARE_TEAM_DOMAIN): een smalle sleutel kan

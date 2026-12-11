@@ -85,7 +85,9 @@ export default defineConfig({
     ...(metKlantportaal
       ? [
           {
-            command: `pnpm build --outDir dist-klantportaal && pnpm exec vite preview --outDir dist-klantportaal --port ${PORT_KLANTPORTAAL} --host 127.0.0.1 --strictPort`,
+            // --bypass-lock: sinds vite 8.4 weigert een tweede `vite preview` voor hetzelfde
+            // project. Dit is bewust een tweede server, voor de build als klantportaal.
+            command: `pnpm build --outDir dist-klantportaal && pnpm exec vite preview --outDir dist-klantportaal --port ${PORT_KLANTPORTAAL} --host 127.0.0.1 --strictPort --bypass-lock`,
             env: omgevingMet({ VITE_INLOGDIENST: "cloudflare,mailcode" }),
             url: `http://127.0.0.1:${PORT_KLANTPORTAAL}`,
             reuseExistingServer: !process.env.CI,

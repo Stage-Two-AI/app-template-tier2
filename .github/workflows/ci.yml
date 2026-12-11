@@ -164,11 +164,6 @@ jobs:
       - name: Guard - row level security op elke tabel
         run: pnpm guard:rls
 
-      # Per tabel een A/B-test in tests/rls/ (gebruiker B ziet de rij van A niet), of een regel
-      # in open_tabellen. Nu nog een waarschuwing; dit wordt in een latere uitgave verplicht.
-      - name: Guard - A/B-test per tabel
-        run: pnpm guard:rls-tests
-
       - name: Guard - tests bij gewijzigde code
         run: pnpm guard:tests
 
@@ -273,6 +268,16 @@ jobs:
       - name: RLS-tests
         if: steps.stack.outputs.modus == 'eigen'
         run: pnpm test:rls
+
+      # Per tabel een A/B-test in tests/rls/ (gebruiker B ziet de rij van A niet), of een regel
+      # in open_tabellen. Bij een klantportaal verplicht, anders nog een waarschuwing. Staat
+      # hier en niet in de job Code (sinds versie 49): de test van een nieuwe tabel heeft de
+      # databasetypes nodig, en die levert deze job. Stond de eis in Code, dan kwam een bouwer
+      # zonder Docker nooit aan die types. Deze job is ook een verplichte check, dus mergen
+      # zonder de test kan nog steeds niet.
+      - name: Guard - A/B-test per tabel
+        if: steps.stack.outputs.modus == 'eigen'
+        run: pnpm guard:rls-tests
 
       # De browser van Playwright bewaren tussen runs (sleutel: de Playwright-versie uit de
       # lockfile). Bij een treffer zijn alleen de systeempakketten nog nodig.

@@ -1,14 +1,5 @@
-import { z } from "zod";
 import { leesInlogdiensten } from "@/features/auth/inlogdienst";
-
-/**
- * Zod zonder `eval`. Zod 4 probeert bij het eerste objectschema of hij code mag maken met
- * `new Function` (dat maakt controleren iets sneller). De Content-Security-Policy van de app
- * verbiedt dat, en de browser meldt elke poging, ook als Zod de weigering netjes opvangt. Dit
- * bestand is het eerste dat een schema maakt (src/root.tsx laadt het, vóór elke pagina), in de
- * browser én op de server; daarom staat de instelling hier, één keer, boven het eerste schema.
- */
-z.config({ jitless: true });
+import { z } from "@/lib/zod";
 
 /**
  * Omgevingsvariabelen worden hier één keer gevalideerd, bij het opstarten van de app.

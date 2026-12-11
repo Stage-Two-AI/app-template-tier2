@@ -70,6 +70,16 @@ jobs:
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # Sinds versie 49: nooit naar een domein waar de inrichting nog niet klaar is. App
+      # inrichten (beheer-repo) legt in omgeving production vast voor welk adres het klaar is.
+      # Noemt wrangler.jsonc een ander domein (de app verhuist van workers.dev naar een eigen
+      # domein), dan stopt de uitrol hier tot App inrichten heeft gedraaid.
+      - name: Is het domein ingericht?
+        if: steps.check.outputs.skip != 'true'
+        env:
+          INGERICHT_ADRES: ${{ vars.INGERICHT_ADRES }}
+        run: node scripts/guard-ingericht.mjs
+
       - if: steps.check.outputs.skip != 'true'
         uses: pnpm/action-setup@v6
 

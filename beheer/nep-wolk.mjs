@@ -67,6 +67,14 @@ export function nepWolk({
   const staat = {
     // Wordt true na een PUT van het script (de placeholder) en false na een DELETE.
     workerBestaat,
+    // De instellingen van het team; `session_duration: null` is de standaard van 24 uur.
+    organisatie: {
+      name: "stagetwo",
+      auth_domain: "stagetwo.cloudflareaccess.com",
+      session_duration: null,
+      created_at: "2026-01-01T00:00:00Z",
+    },
+    organisatieOpSlot: false,
     policies: policies.map((p) => ({ ...p })),
     apps: apps.map((a) => ({ ...a })),
     projecten: projecten.map((p) => ({ ...p })),
@@ -177,8 +185,12 @@ export function nepWolk({
         }
       }
       if (rest === "/access/identity_providers" && methode === "GET") return cfOk(idps);
-      if (rest === "/access/organizations" && methode === "GET")
-        return cfOk({ auth_domain: "stagetwo.cloudflareaccess.com" });
+      if (rest === "/access/organizations" && methode === "GET") return cfOk(staat.organisatie);
+      if (rest === "/access/organizations" && methode === "PUT") {
+        if (staat.organisatieOpSlot) return cfFout(403, "geen recht op de organisatie");
+        staat.organisatie = { ...staat.organisatie, ...body };
+        return cfOk(staat.organisatie);
+      }
       if (rest === "/workers/subdomain" && methode === "GET") return cfOk({ subdomain: subdomein });
       if (pas(/^\/workers\/scripts\/([^/]+)$/)) {
         if (methode === "GET")

@@ -328,6 +328,10 @@ describe("scripts/guard-rls-tests.mjs", () => {
     expect(aan.stderr).toContain("Tabellen zonder A/B-test");
     expect(aan.stderr).toContain("- dossiers");
     expect(aan.stderr).toContain("de A/B-test bewijst dat klanten elkaars rijen niet zien");
+    // De uitleg verwijst naar een bestand dat er is: zonder de route van de gewone template
+    // (zoals in de openbare template, en in deze proefmap) is dat de werkwijze.
+    expect(aan.stderr).toContain("docs/WERKWIJZE.md");
+    expect(aan.stderr).not.toContain("docs/routes/klantportaal.md");
     // open_tabellen is bij een klantportaal geen uitweg.
     const open = draaiTests({ klantportaal: true, open_tabellen: { dossiers: "voor iedereen" } });
     expect(open.status).toBe(1);

@@ -66,6 +66,7 @@ const APP_VELDEN = [
   "groepen",
   "publiek",
   "gegevens_naar_test",
+  "testdatabase_schemas",
   "klantportaal",
   "afzender",
   "captcha",
@@ -213,6 +214,20 @@ export function sitekeyVanApp(t, app) {
   return captchaVanApp(t, app) ? (t.apps[app].turnstile_sitekey ?? null) : null;
 }
 
+/** Een schemanaam zoals Testdatabase verversen hem aanneemt. */
+const SCHEMANAAM = /^[a-z_][a-z0-9_]*$/;
+
+/**
+ * De schema's waarvan Testdatabase verversen de gegevens meeneemt (sinds versie 49). Zonder
+ * het veld alleen `public`, zoals altijd. Een app die gegevens in een eigen schema zet, noemt
+ * hier alle schema's die mee moeten, ook `public`.
+ */
+export function testdatabaseSchemas(t, app) {
+  const w = t?.apps?.[app];
+  const lijst = Array.isArray(w) ? undefined : w?.testdatabase_schemas;
+  return Array.isArray(lijst) && lijst.length > 0 ? lijst : ["public"];
+}
+
 /** Kopieert Testdatabase verversen gegevens en bestanden voor deze app? Standaard ja. */
 export function gegevensNaarTest(t, app) {
   const w = t?.apps?.[app];
@@ -313,6 +328,16 @@ export function valideerToegang(t) {
         typeof waarde.gegevens_naar_test !== "boolean"
       ) {
         fouten.push(`app "${app}": gegevens_naar_test is true of false`);
+      }
+      if (
+        waarde.testdatabase_schemas !== undefined &&
+        (!Array.isArray(waarde.testdatabase_schemas) ||
+          waarde.testdatabase_schemas.length === 0 ||
+          waarde.testdatabase_schemas.some((s) => typeof s !== "string" || !SCHEMANAAM.test(s)))
+      ) {
+        fouten.push(
+          `app "${app}": testdatabase_schemas is een lijst namen van schema's in kleine letters (bijvoorbeeld ["public", "klimaat"])`,
+        );
       }
       if (waarde.klantportaal !== undefined && typeof waarde.klantportaal !== "boolean") {
         fouten.push(

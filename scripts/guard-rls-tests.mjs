@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fail, pass, skip } from "./lib/changed-files.mjs";
 import { gedekteTabellen, leesMigraties, tabellenInPublic } from "./lib/rls-regels.mjs";
@@ -71,6 +71,11 @@ if (zonder.length === 0) {
   );
 }
 
+// Waar de uitleg staat, verschilt per template: de gewone heeft een eigen route, in de openbare
+// staat het klantportaal in de werkwijze.
+const UITLEG_KLANTPORTAAL = existsSync("docs/routes/klantportaal.md")
+  ? "docs/routes/klantportaal.md, stap 6"
+  : 'docs/WERKWIJZE.md, "Wie alleen een e-mailadres heeft, mag niets"';
 const uitleg = [
   ...zonder.map((t) => `- ${t}`),
   "",
@@ -95,8 +100,8 @@ const uitleg = [
     ? [
         "Dit is een klantportaal: de test is hier verplicht, voor elke tabel. De poort zegt of",
         "iemand binnen mag; de A/B-test bewijst dat klanten elkaars rijen niet zien. Een tabel",
-        "alleen voor medewerkers: laat maakRijAlsA de rij maken met admin (docs/routes/klantportaal.md,",
-        "stap 6). open_tabellen mag bij een klantportaal niet.",
+        `alleen voor medewerkers: laat maakRijAlsA de rij maken met admin (${UITLEG_KLANTPORTAAL}).`,
+        "open_tabellen mag bij een klantportaal niet.",
       ]
     : [
         "Mag iedereen die binnen is deze tabel zien? Zet hem dan met een reden in",

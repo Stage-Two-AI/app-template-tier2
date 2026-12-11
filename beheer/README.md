@@ -13,6 +13,8 @@ Wat erin zit:
 |---|---|
 | `inrichten-cloudflare.mjs` | het script: inrichten, tweede doorgang, toegang bijwerken, opruimen |
 | `lib/cloudflare.mjs` | Access-policies, Access-apps, workers.dev-subdomein, placeholder-Worker |
+| `teamsessie.mjs` | zet de globale sessie van het team (Zero Trust) op dertig dagen, als eigen stap van App inrichten. Zonder dat vraagt de preview van elke nieuwe pull request opnieuw om inloggen. Mag de sleutel het niet, dan een waarschuwing met de handmatige stap (Zero Trust, Settings, Authentication, Global session timeout) |
+| `ingericht-adres.mjs` | zegt voor welk adres de inrichting van een app klaar is: het eigen domein uit `wrangler.jsonc`, of `workers.dev` in de tijdelijke stand. App inrichten zet dat na een gelukte run als variabele `INGERICHT_ADRES` in omgeving production van de app-repo; de workflow Uitrollen van de app stopt als `wrangler.jsonc` een ander domein noemt (`scripts/guard-ingericht.mjs`). Zo komt een app pas op een nieuw domein online als de inlog erop staat |
 | `lib/supabase.mjs` | project, sleutels, auth-config, custom provider `custom:cloudflare`, de mails, de rem en de sessieduur van een klantportaal |
 | `lib/toegang.mjs` | `toegang.json` controleren, vertalen naar policies, intrekken, de aanmeld-hook van de testdatabase, de twee hooks van een klantportaal |
 | `controle-doorsteek.mjs` | kijkt van buitenaf of de deur dicht zit (en bij een klantportaal: of alleen het domein open is en inloggen per mail en de captcha aan staan); met `--app` zoekt het de adressen zelf op (de knop Controle van buitenaf) |
@@ -274,6 +276,12 @@ object zijn. De korte vorm blijft werken:
   beheer-repo voor deze app geen gegevens en bestanden van productie meer in de
   testdatabase, maar ververst hij de testlogin wel. Handig als alle tabellen aan een
   gebruiker hangen en er toch niets te kopiëren valt.
+- `testdatabase_schemas` (standaard `["public"]`, sinds versie 49): de schema's waarvan
+  Testdatabase verversen de gegevens meeneemt. Zet een app gegevens in een eigen schema, noem
+  dan hier alle schema's die mee moeten, ook `public`, bijvoorbeeld
+  `"testdatabase_schemas": ["public", "klimaat"]`. Let op de omvang: een schema met veel
+  historie maakt de nachtelijke run langer. Schema's van Supabase zelf (`auth`, `storage`)
+  gaan nooit mee.
 
 - `klantportaal`, met `afzender`, `turnstile_sitekey`, `captcha`, `klantportaal_inloggen` en
   `google_client_id`: zie het volgende hoofdstuk.
