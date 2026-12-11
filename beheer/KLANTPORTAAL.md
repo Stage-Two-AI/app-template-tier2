@@ -273,6 +273,14 @@ gecontroleerd is: wie al een account had, merkt niets. Een nieuwe medewerker kri
 eerste inlog via Cloudflare één keer de melding dat zijn adres bevestigd moet worden, en de
 inlogmail. Daarna werkt inloggen voor medewerkers gewoon.
 
+Zeg dit vooraf tegen een nieuwe medewerker: klik op de link in die mail, en vul je adres niet
+in bij het formulier voor klanten ("Stuur me een code"). Doet hij dat wel, dan ontstaan er twee
+halve accounts en komt hij er zelf niet meer in; de owner verwijdert ze dan allebei in Supabase
+(zie "Een klantaccount op het adres van een medewerker" hierboven). Sinds versie 49 verbergt de
+inlogpagina van de openbare template dat formulier zolang de melding over bevestigen er staat.
+Een app die de inlogpagina zelf heeft aangepast, of die van vóór versie 49 is, heeft dat nog
+niet: de pagina is van de app en verandert niet mee met een update.
+
 ## Terug naar een gewone app
 
 De stappen voor de owner staan in de README ("Als het misgaat: terug achter de deur"). Wat er

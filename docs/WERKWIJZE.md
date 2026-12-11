@@ -360,6 +360,21 @@ inrichting in de beheer-repo: tijdens het project door Stage Two, na de overdrac
 owner van je organisatie (wie er hulp bij wil, kan het op verzoek als betaald werk door Stage
 Two laten doen).
 
+**Overstappen naar het eigen domein** gaat in deze volgorde, zodat de app daar pas online komt
+als de inlog er staat:
+
+1. Een pull request die de route in `wrangler.jsonc` zet (`"routes": [{ "pattern":
+   "<app>.<domein>", "custom_domain": true }]`), en mergen.
+2. Uitrollen stopt dan vanzelf bij "Is het domein ingericht?": het domein is nog niet
+   ingericht. Dat is de bedoeling, geen storing. De app blijft bereikbaar op het oude adres.
+3. De owner start in de beheer-repo **App inrichten** voor deze app (eerst met droogloop, dan
+   zonder). Die leest de route van `main` en zet de inlog op het domein.
+4. Start de gestopte run van Uitrollen opnieuw (Re-run). Nu gaat de app naar het domein.
+
+Een app die is ingericht door een beheer-repo van vóór versie 49 heeft deze rem nog niet:
+Uitrollen geeft dan een waarschuwing en gaat door. Start in dat geval App inrichten direct na
+de merge.
+
 **Geen opslag bij Cloudflare.** Gegevens staan in Supabase. `wrangler.jsonc` mag alleen
 sleutels bevatten die op de lijst van `scripts/lib/cloudflare-config.mjs` staan, bovenaan
 en binnen elke `env.*`. D1, R2, KV, Durable Objects, eigen Worker-code (`main`) en elke
