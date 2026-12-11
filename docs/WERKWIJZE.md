@@ -369,8 +369,8 @@ onbekende sleutel houdt de check `guard:cloudflare` tegen, zodat zo'n PR niet ka
 "Installeren" (Android, Chrome, Edge) als app te zetten: met een eigen icoon en zonder
 adresbalk. Daarvoor zijn er drie onderdelen, allemaal van het project: het manifest
 `public/manifest.webmanifest` (naam, kleur, icoontjes), de icoontjes in `public/` en een
-paar regels in `index.html`. Het eigen logo van de klant vervangt de icoontjes van Stage
-Two (192 en 512 pixels, en 180 voor de iPhone, met het logo binnen het middelste
+paar regels in `index.html`. Het eigen logo van de klant vervangt de neutrale icoontjes van de
+template (192 en 512 pixels, en 180 voor de iPhone, met het logo binnen het middelste
 tachtig procent, want Android snijdt de randen af).
 
 Twee dingen zijn bewust zo:
