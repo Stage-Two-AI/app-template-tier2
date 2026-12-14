@@ -98,7 +98,7 @@ const OUDE_BEHEERNAAM = "stagetwo-beheer";
 /**
  * De beheer-repo waar deze app in staat, als `org/naam`: STAGETWO_BEHEER_REPO als die gezet
  * is, anders de repo's in de org die eindigen op `-beheer-tier2` (`stagetwo-beheer-tier2`
- * ook), en daarna `stagetwo-beheer`: de oude naam, die bij Richplant nog bestaat. Is er
+ * ook), en daarna `stagetwo-beheer`: de oude naam, die bij een klant nog bestaat. Is er
  * één, dan die; zijn er meer, dan de enige met de app in toegang.json.
  */
 export function vindBeheerRepo(org, app, { omgeving = process.env } = {}) {
