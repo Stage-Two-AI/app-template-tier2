@@ -148,17 +148,17 @@ als reactie in de PR heeft gezet en plak de PR-link erin. Die reactie noemt er t
   productie. Iemand moet dat account één keer een rol geven; die rol blijft daarna staan.
 
 **Kijk zelf eerst.** Je hebt de wijziging lokaal al nagelopen als testgebruiker (stap 3).
-Open daarna de preview in de browser in de zijbalk van de Claude-app (of, als
-die er niet is, in Chrome via Claude in Chrome) en loop de wijziging na voordat je de
+Open daarna de preview in de browser die je assistent heeft (in de Claude-app
+het paneel in de zijbalk, anders bijvoorbeeld Claude in Chrome) en loop de wijziging na voordat je de
 gebruiker vraagt te kijken. Zie je het inlogscherm van Cloudflare Access, vraag de gebruiker
-dan één keer in te loggen met zijn werkaccount, in dat paneel; de browser onthoudt dat voor
+dan één keer in te loggen met zijn werkaccount, in die browser; die onthoudt dat voor
 alle apps. Lukt geen van beide, geef dan de link en zeg dat je hem niet zelf kon openen.
 
 De preview draait achter dezelfde login als productie en gebruikt de testdatabase. Een
 wijziging aan `wrangler.jsonc` uit deze PR zie je daar pas na de merge.
 
-**Push per afgerond stukje, niet per kleine wijziging.** Kleine stappen bekijk je in de
-preview van de Claude-app zelf (die ververst direct); elke push kost een run in GitHub.
+**Push per afgerond stukje, niet per kleine wijziging.** Kleine stappen bekijk je
+lokaal (in de Claude-app in de preview, die direct ververst); elke push kost een run in GitHub.
 
 Zet nooit een dev-server op localhost op om iets te tonen. Die kan de klant niet
 openen en hij bewijst niet dat de gebouwde versie werkt. Lokaal kijken voor jezelf

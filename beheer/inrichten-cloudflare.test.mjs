@@ -851,9 +851,14 @@ test("zonder testdatabase: toegang bijwerken schrijft geen aanmeld-hook en laat 
 test("--opruimen: omgekeerde volgorde, meldt wat er stond en laat alles zonder voorvoegsel staan", async () => {
   const w = nepWolk({
     workerBestaat: true,
-    policies: [{ id: "eigen-pol", name: "kienia", decision: "allow", include: [] }],
+    policies: [{ id: "eigen-pol", name: "eigen-regel", decision: "allow", include: [] }],
     apps: [
-      { id: "eigen-app", name: "kienia-portaal", type: "self_hosted", domain: "portaal.kienia.nl" },
+      {
+        id: "eigen-app",
+        name: "eigen-portaal",
+        type: "self_hosted",
+        domain: "portaal.voorbeeld.nl",
+      },
     ],
     projecten: [
       {

@@ -13,6 +13,8 @@ verandert daar niets aan; hij komt ervóór.
 ## In de Claude-app: dit gaat vanzelf
 
 Werk je in het tabblad Code van de Claude-app, dan hoef je deze route niet te volgen.
+Claude Code buiten de Claude-app (in een terminal, op een server of in een ander scherm) volgt
+deze route wel, met de browser die het daar heeft.
 De app start de preview zelf, volgens `.claude/launch.json`: dat draait
 `scripts/preview.mjs`, en dat regelt de pakketten, zet `.env.local` op de testdatabase
 (zie hieronder), haalt de testlogin op en start de app. Je ziet hem in het venster naast

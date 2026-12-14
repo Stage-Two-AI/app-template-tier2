@@ -3,7 +3,7 @@ name: Kwaliteitspoort
 on:
   pull_request:
     # Bewust zonder `edited`: een aangepaste PR-tekst (previewlink plakken, een vinkje
-    # zetten) startte de hele poort opnieuw en brak de lopende run af. Bij Richplant was
+    # zetten) startte de hele poort opnieuw en brak de lopende run af. Bij een klant was
     # dat in oktober 2026 meer dan de helft van de Actions-minuten. Drie guards lezen een
     # bevestigingsregel uit de PR-tekst; die halen de tekst live op (stap "PR-tekst
     # ophalen"), dus komt zo'n regel er later bij, dan is "Re-run failed jobs" genoeg.
@@ -16,7 +16,7 @@ on:
     # de hele poort opnieuw.
     types: [opened, synchronize, reopened, ready_for_review]
   # Geen run meer na een merge op `main`: de ruleset eist dat de branch bij is met main,
-  # dus de PR-run heeft precies deze code al getest. Een tweede run kostte bij Richplant
+  # dus de PR-run heeft precies deze code al getest. Een tweede run kostte bij een klant
   # een kwart van de Actions-minuten (oktober 2026). Uitrollen heeft zijn eigen workflow.
 
 concurrency:

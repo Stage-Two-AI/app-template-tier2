@@ -119,6 +119,8 @@ const KLANTNAMEN = [
   ["together", "2", "grow"],
   ["together", "to", "grow"],
   ["t", "2", "g"],
+  ["kien", "ia"],
+  ["deco", "rum"],
 ].map((delen) => delen.join(""));
 
 function alleBestanden(map) {
