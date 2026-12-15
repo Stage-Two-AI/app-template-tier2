@@ -162,14 +162,13 @@ describe("guard:template met een lokale main die achterloopt", () => {
       writeFileSync(join(app, ".github/workflows/ci.yml"), "name: CI\n");
       git(app, "add", "-A");
       git(app, "commit", "-q", "-m", "versie 1");
-      // Op GitHub komt een template-update bij (hier nagebootst met origin/main); de lokale
-      // main blijft op versie 1. Zonder echte remote: dit gaat niet over het netwerk.
-      git(app, "checkout", "-q", "-b", "update");
+      // Op GitHub komt een template-update bij; de lokale main blijft op versie 1. origin/main
+      // is hier een gewone branch met die naam: zo gaat de test niet over het netwerk en
+      // gebruikt hij alleen git-opdrachten die een app met een eigen netslot ook toelaat.
+      git(app, "checkout", "-q", "-b", "origin/main");
       writeFileSync(join(app, ".github/workflows/ci.yml"), "name: CI 2\n");
       git(app, "commit", "-q", "-am", "versie 2");
-      git(app, "update-ref", "refs/remotes/origin/main", "HEAD");
       git(app, "checkout", "-q", "main");
-      git(app, "branch", "-q", "-D", "update");
       git(app, "checkout", "-q", "-b", "proef", "origin/main");
       const uitkomst = spawnSync("node", ["scripts/guard-template.mjs"], {
         cwd: app,
