@@ -12,8 +12,9 @@ on:
     # "Database en end-to-end" alleen als supabase/ is gewijzigd, en dan zonder browser
     # (Supabase, typecontrole en RLS-tests). De browsertest draait pas als de PR op klaar
     # wordt gezet. Zo kan ook een PR met een migratie als concept beginnen, terwijl mergen
-    # zonder de hele poort niet kan: een concept kan niet mergen, en "op klaar zetten" start
-    # de hele poort opnieuw.
+    # zonder de hele poort niet kan: bij een concept heet de job anders ("Database
+    # (concept)"), zodat de verplichte check "Database en end-to-end" pas bestaat als de
+    # volle run draait (zie de job `database`).
     types: [opened, synchronize, reopened, ready_for_review]
   # Geen run meer na een merge op `main`: de ruleset eist dat de branch bij is met main,
   # dus de PR-run heeft precies deze code al getest. Een tweede run kostte bij een klant
@@ -207,11 +208,18 @@ jobs:
   # Hij start pas als de job Code groen is (`needs: checks`): is Code rood, dan kost de dure
   # job geen minuten. Bij een concept-PR zonder wijziging in supabase/ slaat hij over, en
   # bij een concept mét zo'n wijziging draait hij zonder browser (zie `stand` in de job
-  # Code). Een job die met `if` wordt overgeslagen telt voor GitHub als geslaagd; dat is
-  # veilig, want een concept kan niet mergen, en op klaar zetten start een nieuwe run die
-  # alles doet.
+  # Code). Een job die met `if` wordt overgeslagen telt voor GitHub als geslaagd, en een
+  # concept-run zonder browser is groen. Daarom heet de job bij een concept "Database
+  # (concept)": de verplichte check "Database en end-to-end" ontbreekt dan voor die commit,
+  # en na "op klaar zetten" kan er niets mergen tot de volle run klaar is, ook niet met
+  # automatisch mergen. Tot uitgave 51 heette hij altijd zo, en mergede automatisch mergen
+  # in de eerste seconden na "klaar" op de uitslag van de concept-run.
+  # Let op: een overgeslagen job (een concept zonder wijziging in
+  # supabase/) krijgt bij GitHub geen uitgerekende naam. In de lijst van
+  # checks staat hij dan met de formule hieronder als naam. Dat is alleen een weergave: de
+  # verplichte naam "Database en end-to-end" bestaat zo bij een concept niet, en daar gaat het om.
   database:
-    name: Database en end-to-end
+    name: ${{ github.event.pull_request.draft && 'Database (concept)' || 'Database en end-to-end' }}
     needs: checks
     if: needs.checks.outputs.stand != 'niets'
     runs-on: ubuntu-latest

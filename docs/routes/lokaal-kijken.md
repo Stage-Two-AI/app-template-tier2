@@ -157,8 +157,8 @@ alleen bij twijfel. Daarna hoeft niemand de testgebruiker nog een rol te geven.
 
 ### Echte gegevens op je computer
 
-Met de testlogin kun je bij een kopie van echte gegevens. Zorg daarom dat
-schijfversleuteling aan staat (FileVault op een Mac, BitLocker op Windows), en zet
+Met de testlogin kun je bij een kopie van echte gegevens. Zet daarom schijfversleuteling aan
+als dat kan (FileVault op een Mac, BitLocker op Windows); of het aan staat, kiest de eigenaar van de omgeving; het is een advies, geen voorwaarde. Zet
 `.env.local` en `.env.development.local` nooit in git, een chat of een mail.
 
 Mail uit de app gaat lokaal nooit naar echte mensen: alleen naar het testadres uit

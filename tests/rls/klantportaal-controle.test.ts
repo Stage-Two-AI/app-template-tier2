@@ -449,7 +449,7 @@ const metKlantportaal = describe.runIf(heeftKlantportaal || isDeTemplate());
 
 metKlantportaal("de databasecontrole van het klantportaal keurt elke bekende omweg af", () => {
   it("de migratie van het klantportaal staat in de database", () => {
-    expect(heeftKlantportaal, "public.is_medewerker() ontbreekt in de database").toBe(true);
+    expect(heeftKlantportaal, "public.is_goedgekeurde_klant() ontbreekt in de database").toBe(true);
   });
 
   const vooraf = heeftKlantportaal ? beoordeel(leesModel(BASIS)) : [];

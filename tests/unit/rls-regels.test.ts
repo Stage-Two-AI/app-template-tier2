@@ -1017,6 +1017,19 @@ describe("scripts/guard-rls.mjs: de schakelaar klantportaal", () => {
     expect(draai({ config: { database: true }, sql }, { klantportaal: true }).status).toBe(0);
   });
 
+  it("een migratie die de testgebruiker noemt, is rood: hij hoort alleen in supabase/testrol.sql", () => {
+    const sql = `create or replace function public.sessie_via_cloudflare() returns boolean language sql security definer as $$ select auth.email() = 'testgebruiker@stagetwo.nl' $$;`;
+    const uitkomst = draai({ config: { database: true }, sql });
+    expect(uitkomst.status).not.toBe(0);
+    expect(uitkomst.fout).toContain("testrol.sql");
+    // In commentaar mag het adres genoemd worden.
+    const uitleg =
+      "-- de testgebruiker@stagetwo.nl staat in testrol.sql\ncreate table public.a (id int);";
+    expect(draai({ config: { database: true }, sql: uitleg }).fout).not.toContain(
+      "noemt de testgebruiker",
+    );
+  });
+
   it("een tikfout in een sleutel is rood, met de bedoelde sleutel erbij", () => {
     for (const sleutel of ["klantPortaal", "klant_portaal", "klantportaal ", "Klantportaal"]) {
       const uitkomst = draai(GEVALLEN["eigen rijen"] as Geval, { [sleutel]: true });

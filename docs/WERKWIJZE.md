@@ -97,7 +97,7 @@ in het bestand dat de bezoeker downloadt.
   `.env.development.local`, een bestand dat Vite alleen leest als de app op je eigen
   computer draait, nooit bij het bouwen. Als extra slot maakt `vite.config.ts` hem bij het
   bouwen ook nog leeg. Zo komt hij nooit in de gebouwde app. Omdat je daarmee bij een kopie van echte
-  gegevens kunt, hoort schijfversleuteling aan te staan (hoofdstuk 3).
+  gegevens kunt, is schijfversleuteling aan te raden (hoofdstuk 3).
 
 Twee checks bewaken dit automatisch: één die de repo doorzoekt, en één die de
 gebouwde bundel doorzoekt. Die tweede is de belangrijkste van allemaal.
@@ -586,9 +586,9 @@ De testdatabase is een kopie van productie. Wie lokaal met de testlogin werkt, h
 computer dus toegang tot echte gegevens: het wachtwoord staat in `.env.development.local`.
 Daarom:
 
-- **Schijfversleuteling hoort aan te staan** op elke computer waarop gebouwd wordt:
+- **Schijfversleuteling is aan te raden** op elke computer waarop gebouwd wordt:
   FileVault op een Mac, BitLocker (of Apparaatversleuteling) op Windows. Raakt de laptop
-  kwijt, dan is er zonder je login niets te lezen.
+  kwijt, dan is er zonder je login niets te lezen. Of het aan staat, kiest de eigenaar van de omgeving; het is een advies, geen voorwaarde.
 - `.env.local` en `.env.development.local` staan nooit in git en gaan nooit in een chat of
   mail.
 - Gaat er iemand weg: haal hem uit de GitHub-organisatie. Het wachtwoord van de testgebruiker
@@ -752,7 +752,9 @@ check bewaakt staat in de tabel in `README.md`.
 een pull request met een migratie. Dan draait bij elke push de snelle check `Code` (een paar
 minuten); is `supabase/` gewijzigd, dan ook de databasetests, maar zonder browser. De
 browsertest draait pas als de PR op klaar wordt gezet (`gh pr ready`). Mergen kan alleen met
-de volle poort groen: een concept kan niet mergen, en op klaar zetten start alles opnieuw. Zo
+de volle poort groen: een concept kan niet mergen, en bij een concept heet de zware check
+anders (`Database (concept)`), zodat de verplichte check `Database en end-to-end` pas bestaat als de
+volle run na `gh pr ready` draait. Ook automatisch mergen wacht daar dus op. Zo
 wacht niemand per tussenstap op een browsertest, en kost bouwen veel minder Actions-minuten.
 
 **De zware check wacht op de snelle.** `Database en end-to-end` start pas als `Code` groen is.

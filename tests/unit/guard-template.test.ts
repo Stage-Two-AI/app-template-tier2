@@ -132,3 +132,59 @@ describe("guard:template en Dependabot", () => {
     expect(uit).toMatch(/^1\|[\s\S]*bestanden die van de gedeelde template/);
   });
 });
+
+/**
+ * Een nieuwe branch precies op origin/main, terwijl de lokale `main` achterloopt op GitHub
+ * (de kloon is alleen opgehaald). Tot uitgave 51 viel de vergelijking dan terug op de lokale
+ * `main`, en zag guard:template de hele template-update als wijziging van deze branch.
+ */
+describe("guard:template met een lokale main die achterloopt", () => {
+  const WORTEL = resolve(__dirname, "../..");
+
+  it("ziet geen wijziging op een verse branch vanaf origin/main", () => {
+    const map = mkdtempSync(join(tmpdir(), "guard-template-achter-"));
+    try {
+      const git = (cwd: string, ...args: string[]) =>
+        execFileSync("git", ["-C", cwd, ...args], { encoding: "utf8", stdio: "pipe" });
+      const app = join(map, "app");
+      git(map, "init", "-q", "-b", "main", app);
+      git(app, "config", "user.name", "Test");
+      git(app, "config", "user.email", "test@example.com");
+      for (const pad of [
+        "scripts/guard-template.mjs",
+        "scripts/lib/changed-files.mjs",
+        ".claude/stack-manifest.json",
+      ]) {
+        mkdirSync(dirname(join(app, pad)), { recursive: true });
+        copyFileSync(join(WORTEL, pad), join(app, pad));
+      }
+      mkdirSync(join(app, ".github/workflows"), { recursive: true });
+      writeFileSync(join(app, ".github/workflows/ci.yml"), "name: CI\n");
+      git(app, "add", "-A");
+      git(app, "commit", "-q", "-m", "versie 1");
+      // Op GitHub komt een template-update bij; de lokale main blijft op versie 1. origin/main
+      // is hier een gewone branch met die naam: zo gaat de test niet over het netwerk en
+      // gebruikt hij alleen git-opdrachten die een app met een eigen netslot ook toelaat.
+      git(app, "checkout", "-q", "-b", "origin/main");
+      writeFileSync(join(app, ".github/workflows/ci.yml"), "name: CI 2\n");
+      git(app, "commit", "-q", "-am", "versie 2");
+      git(app, "checkout", "-q", "main");
+      git(app, "checkout", "-q", "-b", "proef", "origin/main");
+      const uitkomst = spawnSync("node", ["scripts/guard-template.mjs"], {
+        cwd: app,
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          GITHUB_REPOSITORY: "Klant-BV/planning",
+          GITHUB_BASE_REF: "",
+          PR_BODY: "",
+        },
+      });
+      const uit = `${uitkomst.status}|${uitkomst.stdout}${uitkomst.stderr}`;
+      expect(uit).not.toContain("bestanden die van de gedeelde template");
+      expect(uit).toMatch(/^0\|/);
+    } finally {
+      rmSync(map, { recursive: true, force: true });
+    }
+  });
+});

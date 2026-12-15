@@ -30,6 +30,10 @@ export function resolveBase() {
       const mergeBase = tryGit(["merge-base", candidate, "HEAD"]);
       const head = tryGit(["rev-parse", "HEAD"]);
       if (mergeBase && mergeBase !== head) return mergeBase;
+      // Staat HEAD op (of achter) de branch van GitHub, dan is er ten opzichte van GitHub niets
+      // gewijzigd: een leeg verschil. Niet doorvallen naar de lokale `main`; die kan achterlopen
+      // en dan lijkt een hele template-update een wijziging van deze branch (sinds uitgave 51).
+      if (mergeBase && candidate.startsWith("origin/")) return mergeBase;
     }
   }
   return null;
