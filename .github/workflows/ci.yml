@@ -214,6 +214,10 @@ jobs:
   # en na "op klaar zetten" kan er niets mergen tot de volle run klaar is, ook niet met
   # automatisch mergen. Tot uitgave 51 heette hij altijd zo, en mergede automatisch mergen
   # in de eerste seconden na "klaar" op de uitslag van de concept-run.
+  # Let op: een overgeslagen job (een concept zonder wijziging in
+  # supabase/) krijgt bij GitHub geen uitgerekende naam. In de lijst van
+  # checks staat hij dan met de formule hieronder als naam. Dat is alleen een weergave: de
+  # verplichte naam "Database en end-to-end" bestaat zo bij een concept niet, en daar gaat het om.
   database:
     name: ${{ github.event.pull_request.draft && 'Database (concept)' || 'Database en end-to-end' }}
     needs: checks

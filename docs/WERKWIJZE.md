@@ -753,7 +753,7 @@ een pull request met een migratie. Dan draait bij elke push de snelle check `Cod
 minuten); is `supabase/` gewijzigd, dan ook de databasetests, maar zonder browser. De
 browsertest draait pas als de PR op klaar wordt gezet (`gh pr ready`). Mergen kan alleen met
 de volle poort groen: een concept kan niet mergen, en bij een concept heet de zware check
-`Database (concept)`, zodat de verplichte check `Database en end-to-end` pas bestaat als de
+anders (`Database (concept)`), zodat de verplichte check `Database en end-to-end` pas bestaat als de
 volle run na `gh pr ready` draait. Ook automatisch mergen wacht daar dus op. Zo
 wacht niemand per tussenstap op een browsertest, en kost bouwen veel minder Actions-minuten.
 
