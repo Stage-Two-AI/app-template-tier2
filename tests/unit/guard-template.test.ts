@@ -146,9 +146,7 @@ describe("guard:template met een lokale main die achterloopt", () => {
     try {
       const git = (cwd: string, ...args: string[]) =>
         execFileSync("git", ["-C", cwd, ...args], { encoding: "utf8", stdio: "pipe" });
-      const origin = join(map, "origin.git");
       const app = join(map, "app");
-      git(map, "init", "-q", "--bare", origin);
       git(map, "init", "-q", "-b", "main", app);
       git(app, "config", "user.name", "Test");
       git(app, "config", "user.email", "test@example.com");
@@ -164,16 +162,14 @@ describe("guard:template met een lokale main die achterloopt", () => {
       writeFileSync(join(app, ".github/workflows/ci.yml"), "name: CI\n");
       git(app, "add", "-A");
       git(app, "commit", "-q", "-m", "versie 1");
-      git(app, "remote", "add", "origin", origin);
-      git(app, "push", "-q", "origin", "main");
-      // Op GitHub komt een template-update bij; de lokale main blijft op versie 1.
+      // Op GitHub komt een template-update bij (hier nagebootst met origin/main); de lokale
+      // main blijft op versie 1. Zonder echte remote: dit gaat niet over het netwerk.
       git(app, "checkout", "-q", "-b", "update");
       writeFileSync(join(app, ".github/workflows/ci.yml"), "name: CI 2\n");
       git(app, "commit", "-q", "-am", "versie 2");
-      git(app, "push", "-q", "origin", "update:main");
+      git(app, "update-ref", "refs/remotes/origin/main", "HEAD");
       git(app, "checkout", "-q", "main");
       git(app, "branch", "-q", "-D", "update");
-      git(app, "fetch", "-q", "origin");
       git(app, "checkout", "-q", "-b", "proef", "origin/main");
       const uitkomst = spawnSync("node", ["scripts/guard-template.mjs"], {
         cwd: app,
