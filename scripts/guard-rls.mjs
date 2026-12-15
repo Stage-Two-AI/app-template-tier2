@@ -89,6 +89,18 @@ if (sql === null) pass("nog geen migraties");
 
 const tables = tabellenInPublic(sql);
 
+// De testgebruiker bestaat alleen lokaal, in de browsertests en op de testdatabase. Zijn rol
+// staat in supabase/testrol.sql, dat nooit op productie draait. Een migratie gaat wél naar
+// productie: daar zou een regel met zijn adres een achterdeur zijn.
+if (/testgebruiker@/i.test(sql)) {
+  fail("Een migratie noemt de testgebruiker.", [
+    "- supabase/migrations/: een regel met testgebruiker@... gaat mee naar productie.",
+    "",
+    "Wat de testgebruiker mag, staat alleen in supabase/testrol.sql: dat draait lokaal, in de",
+    "browsertests en op de testdatabase, nooit op productie. Zie docs/routes/lokaal-kijken.md.",
+  ]);
+}
+
 const open = openTabellen();
 const leesrollen = leesRollen();
 const openProblemen = problemenMetOpenPolicies(sql, open);
