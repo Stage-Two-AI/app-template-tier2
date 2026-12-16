@@ -815,9 +815,11 @@ fouten in plaats van met bedachte scenario's.
    - raakt het aan inloggen, betalingen, omgevingsvariabelen of migraties?
    - staat er een sleutel of wachtwoord hardgecodeerd in?
 4. **Klik de Cloudflare-preview aan.** Kijken gaat boven hopen. Een preview-URL van de PR
-   is de enige geldige manier om werk te laten zien, nooit een dev-server op localhost. De
+   is de enige geldige manier om werk op te leveren, nooit een adres op localhost. De
    assistent opent hem zelf in de browser in de zijbalk van de Claude-app; de eerste keer
-   logt de gebruiker daar één keer in bij Cloudflare Access.
+   logt de gebruiker daar één keer in bij Cloudflare Access. Meekijken op de
+   eigen computer terwijl er gebouwd wordt, mag wel: zie "Eerst schetsen, dan bouwen" in
+   `docs/routes/verder-werken.md`.
 5. **Deployen = mergen.** Nooit met de hand op een server of in een console ingrijpen.
 6. **Conventional Commits** (`feat:`, `fix:`, `chore:`).
 7. **Bug gefixt? Schrijf er een test bij.** Zo groeit het vangnet mee.

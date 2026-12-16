@@ -10,6 +10,10 @@ laten zien, laten beoordelen en live zetten gaat altijd via de route
 `docs/routes/verder-werken.md` en de Cloudflare-preview van de pull request. Deze route
 verandert daar niets aan; hij komt ervóór.
 
+Wil de gebruiker zo meekijken en bijsturen tot het scherm goed is, en het daarna pas echt
+laten bouwen? Dat is de schetsronde: "Eerst schetsen, dan bouwen" in
+`docs/routes/verder-werken.md`.
+
 ## In de Claude-app: dit gaat vanzelf
 
 Werk je in het tabblad Code van de Claude-app, dan hoef je deze route niet te volgen.
