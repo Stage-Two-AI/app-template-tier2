@@ -177,6 +177,9 @@ STACK_ALLOW_DEV=1 pnpm dev
 De app draait nu op http://localhost:5173 en ververst vanzelf bij elke wijziging
 die je assistent maakt. Stoppen: `Ctrl+C` in het venster waar hij draait.
 
+Heeft de app een eigen inlogscherm zonder de knop **Inloggen als testgebruiker**, start dan
+met `node scripts/preview.mjs`: die logt zelf in als testgebruiker (zie hierboven).
+
 Dat `STACK_ALLOW_DEV=1` ervoor is geen vergissing en geen omweg: zonder die variabele
 weigert `pnpm dev`, en in Claude Code houdt de hook van de Stage Two-plugin het
 commando tegen. Zo blijft
