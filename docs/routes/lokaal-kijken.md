@@ -10,6 +10,10 @@ laten zien, laten beoordelen en live zetten gaat altijd via de route
 `docs/routes/verder-werken.md` en de Cloudflare-preview van de pull request. Deze route
 verandert daar niets aan; hij komt ervóór.
 
+Wil de gebruiker zo meekijken en bijsturen tot het scherm goed is, en het daarna pas echt
+laten bouwen? Dat is de schetsronde: "Eerst schetsen, dan bouwen" in
+`docs/routes/verder-werken.md`.
+
 ## In de Claude-app: dit gaat vanzelf
 
 Werk je in het tabblad Code van de Claude-app, dan hoef je deze route niet te volgen.
@@ -172,6 +176,9 @@ STACK_ALLOW_DEV=1 pnpm dev
 
 De app draait nu op http://localhost:5173 en ververst vanzelf bij elke wijziging
 die je assistent maakt. Stoppen: `Ctrl+C` in het venster waar hij draait.
+
+Heeft de app een eigen inlogscherm zonder de knop **Inloggen als testgebruiker**, start dan
+met `node scripts/preview.mjs`: die logt zelf in als testgebruiker (zie hierboven).
 
 Dat `STACK_ALLOW_DEV=1` ervoor is geen vergissing en geen omweg: zonder die variabele
 weigert `pnpm dev`, en in Claude Code houdt de hook van de Stage Two-plugin het

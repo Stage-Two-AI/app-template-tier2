@@ -68,6 +68,10 @@ jouw wijziging erin, die je kunt openen en aan een collega kunt sturen. Gebruik 
 die link om iets te laten zien, nooit een adres dat met `localhost` begint. Dat laatste
 werkt alleen op de computer waar het draait.
 
+Wil je eerst alleen het scherm zien en bijsturen, en het daarna pas echt laten bouwen? Zeg
+dan tegen je assistent dat je eerst wilt schetsen. Je kijkt dan mee op je eigen computer,
+waar elke wijziging meteen te zien is. Live gaat het daarna langs dezelfde vijf stappen.
+
 ## De controles, in gewone taal
 
 Ze draaien vanzelf zodra je een voorstel opent. Duurt bij elkaar een paar minuten.

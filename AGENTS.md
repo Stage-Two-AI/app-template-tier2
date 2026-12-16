@@ -47,7 +47,8 @@ De Kwaliteitspoort houdt een pull request tegen die hieroverheen gaat.
 - Wie code wijzigt, wijzigt ook een test; bij een bugfix eerst de test die de bug laat zien
   (`guard:tests`).
 - Cloudflare serveert alleen de app: geen D1, KV, R2 of Durable Objects, en elk adres staat
-  achter Access (`guard:cloudflare`).
+  achter Access (`guard:cloudflare`). Alleen bij een klantportaal staat het eigen domein open
+  en zijn de regels in de database de grens (`docs/routes/klantportaal.md`).
 - De gedeelde bestanden van de template wijzig je niet per project (`guard:template`).
 - Naar `main` pushen kan niet. Uitrollen gebeurt door te mergen, nooit met de hand
   (`wrangler deploy`, `supabase db push`, `supabase link`).
@@ -55,7 +56,9 @@ De Kwaliteitspoort houdt een pull request tegen die hieroverheen gaat.
 ## Wat geen controle afdwingt, maar wel geldt
 
 - Opleveren gaat via de Cloudflare-preview van de pull request, nooit via een
-  `localhost`-adres. `pnpm dev` weigert daarom; dat is geen storing.
+  `localhost`-adres. `pnpm dev` weigert daarom; dat is geen storing. Meekijken op de eigen
+  computer mag wel: wil de gebruiker eerst het scherm zien en bijsturen, volg dan "Eerst
+  schetsen, dan bouwen" in `docs/routes/verder-werken.md`.
 - Lokaal kijk je tegen de testdatabase, als de testgebruiker, nooit tegen productie. Geen
   sleutel van productie in `.env.local`. Het wachtwoord van de testgebruiker komt nooit in git,
   een PR-tekst of het gesprek, en je vraagt de gebruiker er nooit om.
