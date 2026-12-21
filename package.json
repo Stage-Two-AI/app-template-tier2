@@ -41,19 +41,19 @@
     "apparaat:nieuw": "node scripts/apparaat-nieuw.mjs"
   },
   "dependencies": {
-    "@sentry/react": "^11.27.0",
-    "@supabase/supabase-js": "^2.120.0",
+    "@sentry/react": "^11.28.0",
+    "@supabase/supabase-js": "^2.120.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7",
+    "react-router-dom": "^7.18.8",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
-    "@playwright/test": "^1.66.0",
+    "@biomejs/biome": "2.6.11",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
@@ -62,13 +62,13 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "jsdom": "31.1.0",
-    "supabase": "^3.6.0",
+    "jsdom": "31.3.0",
+    "supabase": "^3.7.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2",
-    "wrangler": "^4.173.1",
+    "wrangler": "^4.176.0",
     "yaml": "^2.9.1"
   }
 }
